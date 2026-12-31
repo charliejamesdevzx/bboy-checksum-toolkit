@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -105,4 +106,19 @@ test('usage errors', (t) => {
   ]) {
     assert.equal(run(args).status, 2, args.join(' '));
   }
+});
+
+test('a reader that closes the pipe early is not a failure', async (t) => {
+  const { cwd } = setup(t);
+  // The manifest must be larger than a pipe holds, or it is written before the pipe closes.
+  for (let i = 0; i < 1500; i++) writeFileSync(join(cwd, 'sub', `${'n'.repeat(150)}${i}`), '');
+  const child = spawn(process.execPath, [CLI, 'create', '.'], { cwd, timeout: 10_000 });
+  let errors = '';
+  child.stderr.setEncoding('utf8').on('data', (text) => {
+    errors += text;
+  });
+  child.stdout.once('data', () => child.stdout.destroy());
+  const [code] = await once(child, 'close');
+  assert.equal(errors, '');
+  assert.equal(code, 0);
 });

@@ -104,6 +104,11 @@ async function main() {
   return stop(HELP, 2);
 }
 
+// A reader such as head may close the pipe early.
+process.stdout.on('error', (error) => {
+  if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'EPIPE') throw error;
+});
+
 main().catch((error) => {
   stop(`Error: ${safeText(error instanceof Error ? error.message : String(error))}`, 2);
 });
