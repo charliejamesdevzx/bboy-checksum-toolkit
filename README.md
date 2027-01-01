@@ -9,7 +9,7 @@ Manifests use the `sha256sum` format, so `sha256sum -c` and `shasum -a 256 -c` c
 Requires Node.js 22 or later.
 
 ```bash
-npm install --global github:charliejamesdevzx/bboy-checksum-toolkit#v1.0.0
+npm install --global github:charliejamesdevzx/bboy-checksum-toolkit#v1.0.1
 ```
 
 ## Command line

@@ -1,6 +1,6 @@
 {
   "name": "bboy-checksum-toolkit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Create and verify SHA-2 and SHA-3 checksums for files and folders, with path-traversal protection.",
   "keywords": [
     "checksum",
